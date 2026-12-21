@@ -87,6 +87,30 @@ class TestRegisteredCheck:
         assert checks.check_required_settings(None) == []
 
 
+class TestSocialProxyChecks:
+    """E004 — social proxy configuration, gated on SOCIAL_ENABLED."""
+
+    def test_silent_when_social_disabled(self, monkeypatch):
+        monkeypatch.setattr(api_settings, "REMOTE_AUTH_SERVICE_SOCIAL_PATH", None, raising=False)
+        assert checks.check_social_config(None) == []
+
+    def test_e004_when_path_missing(self, monkeypatch):
+        monkeypatch.setattr(api_settings, "SOCIAL_ENABLED", True)
+        monkeypatch.setattr(api_settings, "REMOTE_AUTH_SERVICE_SOCIAL_PATH", None, raising=False)
+        errors = checks.check_social_config(None)
+        assert [e.id for e in errors] == ["easyjwt_client.E004"]
+
+    def test_e004_when_path_empty(self, monkeypatch):
+        monkeypatch.setattr(api_settings, "SOCIAL_ENABLED", True)
+        monkeypatch.setattr(api_settings, "REMOTE_AUTH_SERVICE_SOCIAL_PATH", "")
+        errors = checks.check_social_config(None)
+        assert [e.id for e in errors] == ["easyjwt_client.E004"]
+
+    def test_no_error_when_configured(self, monkeypatch):
+        monkeypatch.setattr(api_settings, "SOCIAL_ENABLED", True)
+        assert checks.check_social_config(None) == []
+
+
 class TestCookieModeChecks:
     """Tests for E002/E003/W001/W002 — the cookie-mode system checks."""
 

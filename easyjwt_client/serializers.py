@@ -52,3 +52,16 @@ class TokenRefreshSerializer(serializers.Serializer):
 
 class TokenVerifySerializer(serializers.Serializer):
     token = serializers.CharField()
+
+
+class SocialLoginSerializer(serializers.Serializer):
+    """Validate the shape of a social login request before proxying it.
+
+    The provider list is deliberately NOT validated here: the auth-service
+    is the authority on which providers are enabled, and the client
+    (easyjwt_client) does not depend on easyjwt_social.
+    """
+
+    provider = serializers.CharField()
+    id_token = serializers.CharField()
+    nonce = serializers.CharField(required=False)

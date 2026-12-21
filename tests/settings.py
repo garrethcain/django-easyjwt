@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "easyjwt_auth",
     "easyjwt_auth.token_blacklist",
+    "easyjwt_social",
     "easyjwt_client",
     "easyjwt_user",
 ]
@@ -33,6 +34,21 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "easyjwt_auth.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
 
 AUTH_USER_MODEL = "easyjwt_user.User"
 
@@ -85,6 +101,18 @@ EASY_JWT = {
     "AUTH_COOKIE_MAX_AGE": None,
     "ALLOWED_AUTH_ORIGINS": None,
     "BLACKLIST_ON_LOGOUT": True,
+    # Social login — opt-in. Tests that exercise social login enable
+    # SOCIAL_ENABLED=True via monkeypatch on api_settings, mirroring the
+    # cookie-mode pattern above.
+    "SOCIAL_ENABLED": False,
+    "SOCIAL_PROVIDERS": ("google",),
+    "SOCIAL_GOOGLE_CLIENT_ID": "test-google-client-id.apps.googleusercontent.com",
+    "SOCIAL_LINK_POLICY": "create_or_link_by_email",
+    "SOCIAL_ALLOW_SIGNUP": True,
+    "SOCIAL_JWKS_TIMEOUT": 10,
+    "SOCIAL_LEEWAY": 0,
+    "SOCIAL_TOKEN_OBTAIN_SERIALIZER": "easyjwt_social.serializers.SocialTokenObtainSerializer",
+    "REMOTE_AUTH_SERVICE_SOCIAL_PATH": "/auth/token/social/",
 }
 
 USE_TZ = True
