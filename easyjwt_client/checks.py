@@ -76,6 +76,29 @@ def _normalize_origin(value):
 
 
 @register()
+def check_social_config(app_configs, **kwargs):
+    """E004: social proxy configuration.
+
+    Only active when SOCIAL_ENABLED is True, so client-services that have
+    not opted into social login see no noise from this check.
+    """
+    if not getattr(api_settings, "SOCIAL_ENABLED", False):
+        return []
+
+    path = getattr(api_settings, "REMOTE_AUTH_SERVICE_SOCIAL_PATH", None)
+    if not isinstance(path, str) or not path:
+        return [
+            Error(
+                "SOCIAL_ENABLED is enabled but REMOTE_AUTH_SERVICE_SOCIAL_PATH is not configured.",
+                hint="Set it to the auth-service path of the social token endpoint, "
+                "e.g. '/auth/token/social/'.",
+                id="easyjwt_client.E004",
+            )
+        ]
+    return []
+
+
+@register()
 def check_cookie_mode_config(app_configs, **kwargs):
     """System checks for refresh-token cookie mode.
 

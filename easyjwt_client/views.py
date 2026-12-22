@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import PasswordChangeView as BasePasswordChangeView
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -12,6 +12,7 @@ from django.views.generic.base import RedirectView
 from rest_framework import exceptions, generics, permissions, response, status
 
 from .serializers import (
+    SocialLoginSerializer,
     TokenObtainPairSerializer,
     TokenRefreshSerializer,
     TokenVerifySerializer,
@@ -238,6 +239,46 @@ class TokenVerifyView(generics.CreateAPIView):
         tokenmanager.verify(**serializer.validated_data)
 
         return response.Response({})
+
+
+class SocialTokenObtainView(CookieCSRFMixin, generics.CreateAPIView):
+    """Proxy a provider ID token to the auth-service and return its tokens.
+
+    Gated by SOCIAL_ENABLED: 404 (and no upstream call) when disabled, so
+    private deployments can keep social login off without unwiring URLs.
+    In cookie mode the same origin/CSRF treatment as password login is
+    applied, and the refresh token moves into the HttpOnly cookie exactly
+    like TokenObtainPairView — a social login is indistinguishable from a
+    password login downstream.
+    """
+
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = SocialLoginSerializer
+
+    def initial(self, request, *args, **kwargs):
+        # Checked in initial() so every HTTP method 404s when disabled.
+        if not api_settings.SOCIAL_ENABLED:
+            raise Http404
+        super().initial(request, *args, **kwargs)
+
+    def post(self, request):
+        # Login CSRF: in cookie mode a successful social login establishes
+        # browser auth state (the refresh cookie), so it needs the same
+        # origin check as the password login view.
+        if api_settings.REFRESH_TOKEN_IN_COOKIE:
+            _validate_origin(request)
+
+        serializer = SocialLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        response_data = dict(TokenManager().social_auth(**serializer.validated_data))
+
+        if api_settings.REFRESH_TOKEN_IN_COOKIE and "refresh" in response_data:
+            refresh = response_data.pop("refresh")
+            resp = response.Response(response_data)
+            _set_refresh_cookie(resp, refresh)
+            return resp
+        return response.Response(response_data)
 
 
 @method_decorator(ensure_csrf_cookie, "get")

@@ -15,6 +15,7 @@ DEFAULTS = {
     "REMOTE_AUTH_SERVICE_USER_PATH": "/auth/user/",  # the path to get the user object from the remote auth service
     "REMOTE_AUTH_SERVICE_PASSWORD_CHANGE_PATH": "/auth/password-change/",  # the path to change password on the remote auth service
     "REMOTE_AUTH_SERVICE_BLACKLIST_PATH": "/auth/token/blacklist/",  # the path to blacklist a refresh token on the remote auth service
+    "REMOTE_AUTH_SERVICE_SOCIAL_PATH": "/auth/token/social/",  # the path to exchange a provider ID token for tokens
     "REMOTE_AUTH_REQUEST_TIMEOUT": 30,  # Timeout in seconds for HTTP requests
     "REMOTE_AUTH_SSL_VERIFY": True,  # Enable SSL certificate verification
     "USER_ID_FIELD": "id",
@@ -46,6 +47,12 @@ DEFAULTS = {
     # None disables the explicit check (Django's CSRF Origin validation remains).
     "ALLOWED_AUTH_ORIGINS": None,
     "BLACKLIST_ON_LOGOUT": True,  # Best-effort server-side refresh-token revocation on logout
+    # --- Social login proxy (opt-in) ---
+    # Master switch for the client-side social proxy. Default False: the
+    # token/social/ endpoint returns 404 and never contacts the auth-service
+    # until explicitly enabled. The auth-service endpoint has its own
+    # SOCIAL_ENABLED gate; both must be True for social login to work.
+    "SOCIAL_ENABLED": False,
 }
 
 IMPORT_STRINGS = (

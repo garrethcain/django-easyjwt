@@ -132,6 +132,24 @@ class TokenManager:
 
         return self.__request(path, payload)
 
+    def social_auth(self, provider, id_token, nonce=None, create_local_user=True):
+        """
+        Exchanges a provider ID token (e.g. from Google Identity Services)
+        for an Access & Refresh token pair against the remote Auth-Service,
+        which validates the token against the provider's JWKS. Requires
+        SOCIAL_ENABLED on both this service and the auth-service.
+        """
+        path = api_settings.REMOTE_AUTH_SERVICE_SOCIAL_PATH
+        payload = {"provider": provider, "id_token": id_token}
+        if nonce is not None:
+            payload["nonce"] = nonce
+
+        tokens = self.__request(path, payload)
+
+        if create_local_user:
+            _ = self._create_or_update_user(tokens)
+        return tokens
+
     def authenticate(self, create_local_user=True, *args, **kwargs):
         """
         Returns an Access & Refresh token if authenticated against the remote
