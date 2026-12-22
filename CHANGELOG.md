@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- version list -->
 
+## v1.2.0 (2026-12-22)
+
+### Features
+
+- Added Google SSO ([#27](https://github.com/garrethcain/django-easyjwt/pull/27),
+  [`6b695ac`](https://github.com/garrethcain/django-easyjwt/commit/6b695ac862171037aa21d4e5000e9ea855ce11f8))
+
+
 ## v1.1.0 (2026-08-11)
 
 ### Features
